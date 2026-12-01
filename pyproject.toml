@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = ["networkx>=3.3", "numpy>=1.24"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "PyYAML>=6"]
 # MissingDataModel: estimation, bounds (SciPy's HiGHS linear programmes) and sensitivity
 tool = ["pandas>=2.2", "scipy>=1.11"]
 # read DoWhy CausalModel graphs (DoWhy 0.12 needs SciPy >= 1.16 on recent macOS)
