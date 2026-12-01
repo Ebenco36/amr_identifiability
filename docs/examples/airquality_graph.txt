@@ -1,0 +1,28 @@
+# Air quality m-graph: ozone and solar radiation are sometimes unrecorded.
+dag {
+  Month [pos="3,0"]
+  Weather [latent,pos="5,1"]
+  R_Solar [pos="0,1.2"]
+  Solar [pos="1.5,2.2"]
+  Temp [pos="3,2.2"]
+  Wind [pos="4.6,2.2"]
+  Solar_star [pos="0.2,3.2"]
+  Ozone [pos="3,3.6"]
+  R_Ozone [pos="1.2,4.4"]
+  Ozone_star [pos="3,5.2"]
+  Month -> Weather
+  Month -> Temp
+  Month -> Solar
+  Weather -> Temp
+  Weather -> Wind
+  Weather -> Solar
+  Temp -> Ozone
+  Wind -> Ozone
+  Solar -> Ozone
+  Month -> R_Ozone
+  Month -> R_Solar
+  Solar -> Solar_star
+  R_Solar -> Solar_star
+  Ozone -> Ozone_star
+  R_Ozone -> Ozone_star
+}

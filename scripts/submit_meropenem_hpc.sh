@@ -165,6 +165,10 @@ if [[ $SKIP_INSTALL -eq 0 && $DRY -eq 0 ]]; then
   fi
 fi
 AMR="$VENV/bin/amr-mdag"
+# A preview can use the installed CLI from the caller's environment to read its configuration.
+if [[ $DRY -eq 1 && ! -x "$AMR" ]] && command -v amr-mdag >/dev/null 2>&1; then
+  AMR="$(command -v amr-mdag)"
+fi
 [[ -x "$AMR" ]] || { echo "$AMR not found: install first (drop --skip-install)" >&2; exit 2; }
 
 # the run's effective configuration: every job reads this copy, so every stamp agrees

@@ -17,7 +17,6 @@ test_data/
 m_DAG/*.pdf
 *.ipynb
 # ---- public example data and the tutorial notebook (no ARMD data) may be published
-!docs/examples/airquality.csv
 !docs/missing_data_tutorial.ipynb
 # the topic notebooks run on public data only (statsmodels, scikit-learn, R datasets)
 !docs/notebooks/*.ipynb
@@ -50,11 +49,18 @@ m_DAG/expert/explorer.html
 /index.html
 /causal_model.png
 /dir.txt
-# docs stay local, except the topic notebooks and their generator
+# Only the public teaching materials and worked examples listed below are shared.
 docs/*
+!docs/TUTORIAL_air_quality.md
 !docs/notebooks/
 !docs/examples/
 docs/examples/*
+!docs/examples/quickstart.py
+!docs/examples/study_template.toml
+!docs/examples/air_quality.py
+!docs/examples/airquality.csv
+!docs/examples/airquality_study.toml
+!docs/examples/airquality_graph.txt
 !docs/examples/build_topic_notebooks.py
 !docs/examples/build_cefepime_notebooks.py
 

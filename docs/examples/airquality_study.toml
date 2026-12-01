@@ -1,0 +1,34 @@
+# A study file: the standard way to connect data, an m-graph and column names.
+# Check it:  amr-mdag study check docs/examples/airquality_study.toml
+# Run it:    amr-mdag study run docs/examples/airquality_study.toml --out reports/airquality
+
+[study]
+name = "New York air quality"
+target = "Ozone"         # a node of the graph
+target_value = 1         # report P(Ozone = 1)
+# cluster = "patient_id" # repeated units
+# keys = ["patient_id", "order_id"]  # must identify each row
+
+[data]
+path = "airquality.csv"
+missing_values = ["", "NA"]
+
+[graph]
+path = "airquality_graph.txt"
+# unmeasured = ["N"]     # graph nodes with no data: treated as latent, stated on purpose
+
+# One entry per observed node whose column name or coding differs from the graph.
+# A node with a column of the same name needs no entry.
+[variables]
+Solar = { column = "Solar.R", bins = [200] }
+Ozone = { column = "Ozone", bins = [61] }
+Temp = { column = "Temp", bins = [80] }
+Wind = { column = "Wind", bins = [10] }
+Month = { column = "Month", values = { "5" = "May", "6" = "Jun", "7" = "Jul", "8" = "Aug", "9" = "Sep" } }
+
+# Several hospitals or sites:
+# [groups]
+# column = "hospital"
+# [groups.overrides.ecuh]
+# unmeasured = ["N"]
+# graph = "M1_ecuh.txt"
