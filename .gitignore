@@ -1,0 +1,62 @@
+# ---- never publish: patient-level and derived ARMD data, the paper PDF, slides, notebooks with outputs
+data/
+# pipeline runs hold each site's analysis table (patient-level rows) and bundles
+runs/
+**/runs/
+*.sif
+data_merge/__pycache__/
+test.csv
+*.csv
+*.csv.gz
+*.parquet
+*.pdf
+# local test data (not part of the public repository)
+test_data/
+*.key
+*.pptx
+m_DAG/*.pdf
+*.ipynb
+# ---- public example data and the tutorial notebook (no ARMD data) may be published
+!docs/examples/airquality.csv
+!docs/missing_data_tutorial.ipynb
+# the topic notebooks run on public data only (statsmodels, scikit-learn, R datasets)
+!docs/notebooks/*.ipynb
+# the cefepime teaching series runs on simulated data only (src/amr_identifiability/teaching.py)
+!docs/notebooks/cefepime/*.ipynb
+
+# ---- build output and environments
+_site/
+m_DAG/m_graph_explorer.html
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.coverage
+.DS_Store
+# editor settings can hold access tokens (.vscode/mcp.json)
+.vscode/
+.idea/
+history.txt
+# audit outputs from scripts/ (may hold pseudonymised episode keys)
+reports/
+docs/examples/output/
+# generated explorer pages (rebuild with amr-mdag viz or amr.graphs.write_files)
+/m_graph_explorer.html
+m_DAG/expert/explorer.html
+
+# local scratch at the repository root
+/index.html
+/causal_model.png
+/dir.txt
+# docs stay local, except the topic notebooks and their generator
+docs/*
+!docs/notebooks/
+!docs/examples/
+docs/examples/*
+!docs/examples/build_topic_notebooks.py
+!docs/examples/build_cefepime_notebooks.py
+
+# HPC job scripts and logs
+logs/

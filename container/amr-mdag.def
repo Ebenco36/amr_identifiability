@@ -1,0 +1,49 @@
+Bootstrap: docker
+From: rocker/r-ver:4.5.2
+
+# Apptainer image for the amr-identifiability pipeline: Python 3.12, R 4.5.2 with dagitty, Node.js.
+#   apptainer build amr-mdag.sif container/amr-mdag.def      (from the repository root)
+#   apptainer exec amr-mdag.sif amr-mdag pipeline --help
+#   apptainer exec amr-mdag.sif python3 -m pytest /opt/amr_identifiability/tests -q
+# rocker/r-ver pins CRAN to a dated snapshot, so dagitty and jsonlite resolve to the same versions
+# every time the image is built.
+
+%files
+    . /opt/amr_identifiability
+
+%environment
+    export LC_ALL=C.UTF-8 LANG=C.UTF-8
+    export AMR_DATA_MERGE=/opt/amr_identifiability/data_merge
+    export PATH=/opt/node/bin:/opt/venv/bin:$PATH
+    export RSCRIPT=/usr/local/bin/Rscript
+
+%post
+    set -eu
+    apt-get update
+    apt-get install -y --no-install-recommends python3.12 python3.12-venv python3-pip curl xz-utils ca-certificates
+    rm -rf /var/lib/apt/lists/*
+    # Node.js 22 LTS for the graph engine (the explorer's JavaScript core)
+    curl -fsSL https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-x64.tar.xz -o /tmp/node.tar.xz
+    mkdir -p /opt/node && tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1 && rm /tmp/node.tar.xz
+    # R packages: dagitty (Textor et al. 2016) and jsonlite for the bridge
+    Rscript -e 'install.packages(c("dagitty", "jsonlite")); stopifnot(requireNamespace("dagitty"), requireNamespace("jsonlite"))'
+    # Python environment, pinned
+    python3.12 -m venv /opt/venv
+    /opt/venv/bin/pip install --no-cache-dir -r /opt/amr_identifiability/container/requirements.lock
+    /opt/venv/bin/pip install --no-cache-dir --no-deps /opt/amr_identifiability
+    # a Chrome for Kaleido's static figure export (SVG, PDF, PNG); Ubuntu's chromium is a snap and does not run in containers
+    apt-get update && apt-get install -y --no-install-recommends libnss3 libatk-bridge2.0-0 libcups2 libxkbcommon0 libxcomposite1 \
+        libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 && rm -rf /var/lib/apt/lists/*
+    /opt/venv/bin/python -c "import kaleido; kaleido.get_chrome_sync()"
+    # record what was installed
+    { /opt/venv/bin/pip freeze; Rscript -e 'cat("R", as.character(getRversion()), "dagitty", as.character(packageVersion("dagitty")), "\n")'; /opt/node/bin/node --version; } > /opt/amr_identifiability/container/installed.txt
+
+%test
+    /opt/venv/bin/amr-mdag --help > /dev/null
+    /opt/venv/bin/python -c "import plotly.graph_objects as go; go.Figure(go.Scatter(x=[0, 1], y=[0, 1])).write_image('/tmp/t.svg')"
+    Rscript -e 'library(dagitty); library(jsonlite)'
+    /opt/node/bin/node --version
+
+%labels
+    org.opencontainers.image.title amr-identifiability pipeline
+    org.opencontainers.image.description Mohan & Pearl m-graph analysis of AST data with dagitty; site and combine stages for Slurm

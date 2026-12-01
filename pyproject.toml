@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amr-identifiability"
+version = "0.2.0"
+description = "Missingness graphs (m-DAGs) for recovering antimicrobial resistance prevalence from incomplete AST surveillance data"
+requires-python = ">=3.12"
+dependencies = ["networkx>=3.3", "numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+# MissingDataModel: estimation, bounds (SciPy's HiGHS linear programmes) and sensitivity
+tool = ["pandas>=2.2", "scipy>=1.11"]
+# read DoWhy CausalModel graphs (DoWhy 0.12 needs SciPy >= 1.16 on recent macOS)
+dowhy = ["dowhy>=0.12", "scipy>=1.16"]
+# Ananke runs in its own Python 3.11 environment through uv (adapters.ananke_full_law); install uv
+# the data check, the local server and the multi-site pipeline (R with dagitty is also needed)
+pipeline = ["pandas>=2.2", "pyarrow>=15", "duckdb>=1.1", "scipy>=1.11", "plotly>=5.24", "kaleido>=0.2"]
+
+# the step-by-step notebooks (docs/notebooks, scripts/build_meropenem_notebooks.py)
+notebooks = ["pandas>=2.2", "scipy>=1.11", "nbformat>=5.9", "nbclient>=0.10", "ipykernel>=6.29", "statsmodels>=0.14", "scikit-learn>=1.4", "matplotlib>=3.8"]
+
+[project.scripts]
+amr-mdag = "amr_identifiability.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"amr_identifiability" = ["r/*.R"]
+"amr_identifiability.viz" = ["assets/*.html", "assets/*.json", "assets/css/*.css", "assets/js/*.js", "assets/js/*/*.js", "assets/js/*/*/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["ignore::DeprecationWarning:kaleido.*"]

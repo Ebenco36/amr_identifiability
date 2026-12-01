@@ -1,0 +1,29 @@
+# The analysis configuration: every amr-mdag command and the HPC run read this file
+# (src/amr_identifiability/amr/analysis_config.py). Paths are relative to the project folder.
+# A command's own option wins over this file. No patient data belong here.
+
+[inputs]
+recovery = "data/analysis/ecoli_recovery_input.csv"          # one row per eligible episode, five drugs
+wide = "data/analysis/ecoli_recovery_input_all.csv"          # the same, every antibiotic (cascade families)
+outcomes = "reports/audit/step05c3d_v1/antibiotic_outcomes_provisional.csv"   # every antibiotic's result (cascade screen)
+
+# [columns]                     # standard name = this export's column, for a hospital whose export uses other names
+
+[[drop]]
+sites = ["ecuh", "utsw"]
+variables = ["N"]
+reason = """Nursing-facility history is recorded for 9.6% of eligible episodes at ECUH and 1.9% at UTSW (its records \
+there lack the dates that place them before the culture). At Stanford, where it is recorded for every episode, leaving \
+it out of the adjustment moves every estimate by at most 0.4%, and by at most 6.8% when Stanford is reweighted to the \
+share of nursing history seen at ECUH or UTSW, always inside the 95% interval (amr-mdag nursing-check, \
+reports/nursing_history). Stanford's laboratory is not ECUH's or UTSW's: this supports, but does not prove, the \
+assumption that nursing history plays no part in testing there."""
+
+# [routine_start]               # laboratory-confirmed first routine-testing years; otherwise derived from the data
+# stanford = 2017
+
+[settings]
+covariate_weights = "history"   # complete-covariate weights condition on the upstream history
+intermediate = "nonresistant"   # I counts as not resistant ("missing": strict S/R)
+propensity = "interactions"     # year-by-history interactions in the testing model
+small_cell = 11                 # counts below this are withheld in every report
