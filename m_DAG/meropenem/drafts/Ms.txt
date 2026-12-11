@@ -1,0 +1,999 @@
+
+dag {
+
+# ============================================================
+# MODEL M1 — RESISTANCE-TRIGGERED AST CASCADE
+# FOUR UPSTREAM ANTIBIOTICS -> MEROPENEM
+# ============================================================
+#
+# STUDY POPULATION:
+# 156,794 eligible E. coli culture episodes.
+#
+# HOSPITALS:
+# ECU Health, Stanford Health Care, UT Southwestern.
+#
+# PRIMARY SCIENTIFIC QUESTION:
+# Does an OBSERVED RESISTANT upstream susceptibility
+# interpretation influence whether meropenem testing
+# or its susceptibility result becomes available?
+#
+# IMPORTANT:
+# Actual testing and recorded result availability
+# are not interchangeable.
+#
+# UPSTREAM ANTIBIOTICS:
+#   YCTX = Ceftriaxone
+#   YCFZ = Cefazolin
+#   YFEP = Cefepime
+#   YCAZ = Ceftazidime
+#
+# DOWNSTREAM ANTIBIOTIC:
+#   YM = Meropenem
+#
+# MISSINGNESS CONVENTION:
+#   R_X = 1: X is missing
+#   R_X = 0: X is recorded
+#
+# RECORDED PROXY:
+#   X_star = X when R_X = 0
+#   X_star = missing when R_X = 1
+#
+# M1 DEFINING MECHANISM:
+# An observed resistant upstream result may
+# influence downstream meropenem reporting.
+#
+# The contribution of upstream Yj is gated
+# by the observation indicator R_Yj = 0.
+#
+# DAGitty does not encode the exact gate.
+# The gate is part of the structural model.
+#
+# All directed edges are candidate mechanisms.
+# ============================================================
+
+
+# ============================================================
+# PART I — NODE DEFINITIONS
+# ============================================================
+
+
+# ------------------------------------------------------------
+# 1. LATENT BIOLOGICAL DETERMINANTS
+# ------------------------------------------------------------
+
+UB [latent, label="Shared biology: co-resistance and cross-resistance"]
+
+# UB:
+# Shared unobserved biological determinants of
+# susceptibility to multiple antibiotics.
+#
+# This node represents potential sources of
+# biological co-resistance and cross-resistance.
+#
+# CO-RESISTANCE:
+# Resistance to multiple antibiotics in the
+# same isolate, potentially through distinct
+# genetic or biochemical mechanisms.
+#
+# CROSS-RESISTANCE:
+# A shared mechanism that reduces susceptibility
+# to more than one antibiotic.
+#
+# Potential biological determinants include:
+# - Bacterial lineage and clonal background
+# - Extended-spectrum beta-lactamases
+# - AmpC beta-lactamases
+# - Carbapenemases
+# - Porin alterations
+# - Efflux mechanisms
+# - Plasmid-associated resistance determinants
+# - Other unmeasured microbial features
+#
+# These examples are biologically plausible;
+# they are not verified mechanisms for each
+# isolate in the present AST cohort.
+#
+# UB influences the underlying susceptibility
+# outcomes of all five antibiotics.
+#
+# UB is distinct from the reporting mechanism.
+# No direct UB -> R_YM arrow is assumed in M1.
+
+
+# ------------------------------------------------------------
+# 2. HOSPITAL / SOURCE INSTITUTION
+# ------------------------------------------------------------
+
+I [label="Institution: ECUH, Stanford, UTSW"]
+
+# I:
+# Hospital or source institution.
+#
+# The three sources are:
+# - ECU Health
+# - Stanford Health Care
+# - UT Southwestern
+#
+# Institution may influence:
+# - The distribution of resistant isolates
+# - Patient case mix
+# - Laboratory panel configurations
+# - Susceptibility testing practices
+# - Selective reporting policies
+#
+# Hospital identity is fully recorded.
+
+
+# ------------------------------------------------------------
+# 3. CALENDAR TIME
+# ------------------------------------------------------------
+
+T [label="Calendar year and laboratory era"]
+
+# T:
+# Calendar year of the index culture episode.
+#
+# Captures temporal variation in:
+# - Antimicrobial resistance epidemiology
+# - Laboratory susceptibility panels
+# - Interpretive breakpoint standards
+# - Reporting and suppression policies
+# - Clinical practice
+#
+# Calendar year is observed.
+#
+# More granular hospital-specific laboratory
+# eras are relevant but require validation.
+
+
+# ------------------------------------------------------------
+# 4. CLINICAL SPECIMEN TYPE
+# ------------------------------------------------------------
+
+S [label="Specimen type: urine, blood, other"]
+
+# S:
+# Source specimen of the E. coli culture.
+#
+# Examples:
+# - Urine
+# - Blood
+# - Respiratory material
+# - Other clinical specimen categories
+#
+# Original source:
+# culture_description
+#
+# Specimen type is recorded in source datasets.
+#
+# Episode-level linkage and completeness are
+# not yet established for the integrated cohort.
+#
+# If the linked field proves partially missing,
+# S must be represented with its own
+# missingness indicator and recorded proxy.
+
+
+# ------------------------------------------------------------
+# 5. PRIOR ANTIBIOTIC EXPOSURE
+# ------------------------------------------------------------
+
+A [label="Prior antibiotic exposure documentation"]
+
+# A:
+# Recorded pre-index antibiotic exposure history.
+#
+# Represents available antibiotic-related
+# clinical documentation indicators.
+#
+# Potentially associated with:
+# - Selection of resistant organisms
+# - Clinical suspicion of resistance
+# - Decisions to request extended AST
+#
+# Recorded absence is not proof that no
+# antibiotic exposure occurred.
+#
+# The temporal definition must exclude
+# day-zero or post-index outcome leakage.
+
+
+# ------------------------------------------------------------
+# 6. COMORBIDITY DOCUMENTATION
+# ------------------------------------------------------------
+
+C [label="Comorbidity documentation: 15 indicators"]
+
+# C:
+# Vector of 15 available comorbidity-related
+# documentation indicators.
+#
+# These indicators describe recorded clinical
+# information rather than 15 independently
+# confirmed underlying disease diagnoses.
+#
+# A recorded zero can reflect failure to
+# meet a documentation rule rather than
+# absence of a clinical condition.
+#
+# Preserve all constituent comorbidity fields
+# during empirical model construction.
+#
+# Comorbidity-related information may be
+# associated with both resistance and
+# laboratory observation decisions.
+
+
+# ------------------------------------------------------------
+# 7. PATIENT AGE
+# ------------------------------------------------------------
+
+G [label="Patient age category"]
+
+# G:
+# Recorded age category at the culture episode.
+#
+# May be associated with:
+# - Resistance epidemiology
+# - Patient case mix
+# - Clinical testing decisions
+#
+# Age grouping should follow harmonized,
+# explicitly documented source definitions.
+
+
+# ------------------------------------------------------------
+# 8. PRE-INDEX RESISTANCE HISTORY
+# ------------------------------------------------------------
+
+H [label="Historical resistance documentation"]
+
+# H:
+# Recorded historical antimicrobial resistance.
+#
+# Intended to capture resistance information
+# available before the index culture.
+#
+# Potentially associated with current resistance
+# and decisions to perform or report extended AST.
+#
+# WARNING:
+# Some historical resistance fields may contain
+# same-day or index-culture information.
+#
+# Any such leakage must be excluded before H
+# can be used as a legitimate baseline predictor.
+
+
+# ------------------------------------------------------------
+# 9. NURSING-FACILITY DOCUMENTATION
+# ------------------------------------------------------------
+
+N [label="Nursing-facility documentation"]
+
+# N:
+# Recorded nursing-facility-related indicators.
+#
+# May reflect care history or documented
+# healthcare exposure.
+#
+# Source-specific coverage and meaning require
+# validation across the three hospitals.
+#
+# Recorded documentation is not necessarily
+# equivalent to an independently verified
+# nursing-facility exposure.
+
+
+# ------------------------------------------------------------
+# 10. SEX SOURCE CODE
+# ------------------------------------------------------------
+
+B [label="Sex: underlying source code"]
+
+R_B [label="Missingness: sex source code"]
+
+B_star [label="Recorded sex source code"]
+
+# B:
+# Underlying sex source code.
+# 38 missing values in the integrated cohort.
+#
+# R_B:
+# Missingness indicator for B.
+#
+# R_B = 1: source code missing.
+# R_B = 0: source code recorded.
+#
+# B_star:
+# Recorded representation of B.
+#
+# B_star = B when R_B = 0.
+# B_star = missing when R_B = 1.
+#
+# B_star must remain a terminal proxy node.
+
+
+# ------------------------------------------------------------
+# 11. AREA DEPRIVATION INDEX
+# ------------------------------------------------------------
+
+D [label="ADI: underlying deprivation measure"]
+
+R_D [label="Missingness: Area Deprivation Index"]
+
+D_star [label="Recorded Area Deprivation Index"]
+
+# D:
+# Underlying Area Deprivation Index.
+#
+# Area-level socioeconomic deprivation measure.
+# 16,508 values missing in the integrated cohort.
+#
+# R_D:
+# ADI missingness indicator.
+#
+# D_star:
+# Recorded ADI value when available.
+#
+# ADI is a contextual measure rather than an
+# individual-level socioeconomic diagnosis.
+#
+# Its missingness may differ by source hospital
+# and calendar year.
+
+
+# ------------------------------------------------------------
+# 12. CARE SETTING
+# ------------------------------------------------------------
+
+W [label="Care setting: inpatient or outpatient"]
+
+R_W [label="Missingness: care setting"]
+
+W_star [label="Recorded care setting"]
+
+# W:
+# Underlying inpatient/outpatient classification.
+#
+# 2,076 missing values in the eligible cohort.
+#
+# R_W:
+# Care-setting missingness indicator.
+#
+# W_star:
+# Recorded care-setting classification.
+#
+# Care setting may be associated with:
+# - Patient case mix
+# - Resistant organisms
+# - AST panel selection and reporting
+#
+# Clinical setting should not be confused
+# automatically with ICU status; retain the
+# source variables separately when modelling.
+
+
+# ============================================================
+# 13. FOUR UNDERLYING UPSTREAM AST OUTCOMES
+# ============================================================
+
+YCTX [label="Ceftriaxone: underlying susceptibility"]
+
+YCFZ [label="Cefazolin: underlying susceptibility"]
+
+YFEP [label="Cefepime: underlying susceptibility"]
+
+YCAZ [label="Ceftazidime: underlying susceptibility"]
+
+# YCTX:
+# Underlying ceftriaxone susceptibility phenotype.
+#
+# YCFZ:
+# Underlying cefazolin susceptibility phenotype.
+#
+# YFEP:
+# Underlying cefepime susceptibility phenotype.
+#
+# YCAZ:
+# Underlying ceftazidime susceptibility phenotype.
+#
+# These are properties of the cultured isolate,
+# conceptually defined whether or not the
+# corresponding result was recorded.
+#
+# Original S/I/R interpretations are retained.
+#
+# The primary cascade contrast compares
+# recorded Resistant versus Susceptible.
+#
+# Intermediate is excluded from that specific
+# comparison, not silently recoded as susceptible.
+#
+# Shared biological determinants may create
+# associations among these outcomes and YM.
+#
+# No direct YCTX -> YM or analogous biological
+# causation is assumed merely because an
+# upstream result appears before meropenem.
+
+
+# ------------------------------------------------------------
+# 14. DOWNSTREAM MEROPENEM OUTCOME
+# ------------------------------------------------------------
+
+YM [label="Meropenem: underlying susceptibility"]
+
+# YM:
+# Underlying meropenem susceptibility phenotype.
+#
+# This is the primary downstream scientific outcome.
+#
+# YM exists conceptually for each eligible
+# E. coli culture episode even if no meropenem
+# interpretation was recorded.
+#
+# The target prevalence is:
+#
+# theta_M = P(YM = Resistant | E_M = 1)
+#
+# E_M represents pre-outcome eligibility
+# for the meropenem target population.
+#
+# YM is not the same as:
+# - Meropenem testing performed
+# - Meropenem result availability
+# - The recorded meropenem interpretation
+#
+# No direct YM -> R_YM arrow is assumed in M1.
+
+
+# ============================================================
+# 15. UPSTREAM AST MISSINGNESS INDICATORS
+# ============================================================
+
+R_YCTX [label="Missing ceftriaxone AST result"]
+
+R_YCFZ [label="Missing cefazolin AST result"]
+
+R_YFEP [label="Missing cefepime AST result"]
+
+R_YCAZ [label="Missing ceftazidime AST result"]
+
+# R_YCTX:
+# Ceftriaxone result missingness.
+#
+# R_YCFZ:
+# Cefazolin result missingness.
+#
+# R_YFEP:
+# Cefepime result missingness.
+#
+# R_YCAZ:
+# Ceftazidime result missingness.
+#
+# Each indicator equals:
+# 1 when a usable recorded result is absent.
+# 0 when a usable recorded result is available.
+#
+# Absence may reflect:
+# - Not tested
+# - Tested but not released
+# - Missing interpretation
+# - Unresolved reporting or data conflicts
+#
+# The available clinical extract does not
+# necessarily distinguish these mechanisms.
+
+
+# ------------------------------------------------------------
+# 16. DOWNSTREAM AST MISSINGNESS
+# ------------------------------------------------------------
+
+R_YM [label="Missing meropenem AST result"]
+
+# R_YM:
+# Meropenem result missingness.
+#
+# R_YM = 1:
+# No usable meropenem interpretation recorded.
+#
+# R_YM = 0:
+# Usable meropenem interpretation recorded.
+#
+# Meropenem observation indicator:
+#
+# O_M = 1 - R_YM
+#
+# The central observation-process hypothesis
+# concerns whether observed resistant upstream
+# results influence O_M.
+#
+# R_YM measures result availability, not
+# a verified laboratory testing event.
+
+
+# ============================================================
+# 17. RECORDED UPSTREAM AST PROXIES
+# ============================================================
+
+YCTX_star [label="Recorded ceftriaxone interpretation"]
+
+YCFZ_star [label="Recorded cefazolin interpretation"]
+
+YFEP_star [label="Recorded cefepime interpretation"]
+
+YCAZ_star [label="Recorded ceftazidime interpretation"]
+
+# YCTX_star:
+# Recorded ceftriaxone susceptibility category.
+#
+# YCFZ_star:
+# Recorded cefazolin susceptibility category.
+#
+# YFEP_star:
+# Recorded cefepime susceptibility category.
+#
+# YCAZ_star:
+# Recorded ceftazidime susceptibility category.
+#
+# Each proxy equals the corresponding underlying
+# phenotype only when that result is recorded.
+#
+# Otherwise the proxy is missing.
+#
+# All recorded AST proxies are terminal nodes.
+#
+# They cannot have outgoing arrows in the
+# DAGitty missing-data representation.
+
+
+# ------------------------------------------------------------
+# 18. RECORDED DOWNSTREAM MEROPENEM PROXY
+# ------------------------------------------------------------
+
+YM_star [label="Recorded meropenem interpretation"]
+
+# YM_star:
+# Recorded downstream meropenem interpretation.
+#
+# YM_star = YM when R_YM = 0.
+# YM_star = missing when R_YM = 1.
+#
+# The observed resistant fraction among episodes
+# with R_YM = 0 is not automatically the same
+# as resistance prevalence among all eligible
+# episodes.
+#
+# YM_star is a terminal proxy node.
+
+
+# ============================================================
+# PART II — DETERMINISTIC MEASUREMENT
+# ============================================================
+
+# ------------------------------------------------------------
+# 19. CLINICAL MEASUREMENT
+# ------------------------------------------------------------
+
+B -> B_star
+R_B -> B_star
+
+D -> D_star
+R_D -> D_star
+
+W -> W_star
+R_W -> W_star
+
+# Each recorded clinical proxy has:
+# - Its underlying variable as a parent.
+# - Its corresponding missingness indicator.
+#
+# No clinical proxy has outgoing edges.
+
+
+# ------------------------------------------------------------
+# 20. AST MEASUREMENT
+# ------------------------------------------------------------
+
+YCTX -> YCTX_star
+R_YCTX -> YCTX_star
+
+YCFZ -> YCFZ_star
+R_YCFZ -> YCFZ_star
+
+YFEP -> YFEP_star
+R_YFEP -> YFEP_star
+
+YCAZ -> YCAZ_star
+R_YCAZ -> YCAZ_star
+
+YM -> YM_star
+R_YM -> YM_star
+
+# These are deterministic coarsening relations.
+#
+# They do not imply that missingness causes
+# biological resistance or susceptibility.
+#
+# Every recorded AST proxy remains terminal.
+
+
+# ============================================================
+# PART III — UNDERLYING RESISTANCE PROCESS
+# ============================================================
+
+# ------------------------------------------------------------
+# 21. CLINICAL FACTORS -> SUSCEPTIBILITY
+# ------------------------------------------------------------
+
+A -> {YCTX YCFZ YFEP YCAZ YM}
+
+C -> {YCTX YCFZ YFEP YCAZ YM}
+
+G -> {YCTX YCFZ YFEP YCAZ YM}
+
+H -> {YCTX YCFZ YFEP YCAZ YM}
+
+N -> {YCTX YCFZ YFEP YCAZ YM}
+
+B -> {YCTX YCFZ YFEP YCAZ YM}
+
+D -> {YCTX YCFZ YFEP YCAZ YM}
+
+W -> {YCTX YCFZ YFEP YCAZ YM}
+
+# These candidate dependencies permit clinical
+# variables to carry information about the
+# underlying susceptibility phenotypes.
+#
+# They do not establish that the recorded
+# documentation indicators are direct
+# biological causes of resistance.
+
+
+# ------------------------------------------------------------
+# 22. HOSPITAL, TIME, SPECIMEN -> SUSCEPTIBILITY
+# ------------------------------------------------------------
+
+I -> {YCTX YCFZ YFEP YCAZ YM}
+
+T -> {YCTX YCFZ YFEP YCAZ YM}
+
+S -> {YCTX YCFZ YFEP YCAZ YM}
+
+# Hospital-specific populations, temporal
+# resistance trends and specimen composition
+# may affect phenotype distributions.
+
+
+# ------------------------------------------------------------
+# 23. SHARED BIOLOGY -> CO-RESISTANCE
+# ------------------------------------------------------------
+
+UB -> {YCTX YCFZ YFEP YCAZ YM}
+
+# This is the main biological co-resistance
+# and cross-resistance component.
+#
+# Shared biological causes can make multiple
+# susceptibility outcomes statistically related.
+#
+# The reporting cascade is not assumed to
+# biologically cause meropenem resistance.
+
+
+# ============================================================
+# PART IV — CLINICAL COVARIATE MISSINGNESS
+# ============================================================
+
+# ------------------------------------------------------------
+# 24. SEX CODE MISSINGNESS
+# ------------------------------------------------------------
+
+I -> R_B
+T -> R_B
+
+# Candidate dependence on hospital and year.
+
+
+# ------------------------------------------------------------
+# 25. ADI MISSINGNESS
+# ------------------------------------------------------------
+
+I -> R_D
+T -> R_D
+
+# Candidate variation in ADI completeness
+# across institutions and temporal periods.
+
+
+# ------------------------------------------------------------
+# 26. CARE-SETTING MISSINGNESS
+# ------------------------------------------------------------
+
+I -> R_W
+T -> R_W
+
+# Candidate dependence on source institution
+# and reporting period.
+
+
+# ============================================================
+# PART V — ANTIBIOTIC OBSERVATION PROCESS
+# ============================================================
+
+# ------------------------------------------------------------
+# 27. HOSPITAL AND CALENDAR TIME
+# ------------------------------------------------------------
+
+I -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+T -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+# Laboratory policies and antibiotic panels
+# can differ across sites and calendar periods.
+#
+# These effects concern result availability.
+
+
+# ------------------------------------------------------------
+# 28. SPECIMEN-DEPENDENT REPORTING
+# ------------------------------------------------------------
+
+S -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+# Specimen-dependent panels or clinical
+# reporting conventions may influence
+# the availability of antibiotic results.
+
+
+# ------------------------------------------------------------
+# 29. CLINICAL CONTEXT -> AST OBSERVATION
+# ------------------------------------------------------------
+
+A -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+C -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+G -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+H -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+N -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+B -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+D -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+W -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+
+# These candidate pathways allow measured
+# or partially measured patient features
+# to influence AST result availability.
+#
+# They describe possible selection processes.
+#
+# A covariate's predictive association with
+# result availability does not automatically
+# prove that it caused testing or reporting.
+
+
+# ============================================================
+# PART VI — UPSTREAM AVAILABILITY DEPENDENCIES
+# ============================================================
+
+# ------------------------------------------------------------
+# 30. UPSTREAM OBSERVATION STATUS -> MEROPENEM
+# ------------------------------------------------------------
+
+R_YCTX -> R_YM
+
+R_YCFZ -> R_YM
+
+R_YFEP -> R_YM
+
+R_YCAZ -> R_YM
+
+# These arrows permit dependence between
+# upstream and downstream observation status.
+#
+# They are NOT by themselves evidence for
+# resistance-triggered selective testing.
+#
+# The additional phenotype-dependent
+# mechanism is described below.
+
+
+# ============================================================
+# PART VII — RESISTANCE-TRIGGER DEPENDENCIES
+# ============================================================
+
+# ------------------------------------------------------------
+# 31. OBSERVED UPSTREAM RESISTANCE -> MEROPENEM
+# ------------------------------------------------------------
+
+YCTX -> R_YM
+
+YCFZ -> R_YM
+
+YFEP -> R_YM
+
+YCAZ -> R_YM
+
+# SCIENTIFIC INTERPRETATION:
+#
+# An observed resistant ceftriaxone result
+# may influence meropenem testing or reporting.
+#
+# An observed resistant cefazolin result
+# may influence meropenem testing or reporting.
+#
+# An observed resistant cefepime result
+# may influence meropenem testing or reporting.
+#
+# An observed resistant ceftazidime result
+# may influence meropenem testing or reporting.
+#
+# IMPORTANT RESTRICTION:
+#
+# The effect of Yj through the reported-result
+# trigger is allowed only when R_Yj = 0.
+#
+# If R_Yj = 1, the unobserved phenotype
+# cannot act as a recorded-result trigger.
+#
+# The four Yj -> R_YM arrows are part of
+# an unrestricted graphical envelope.
+#
+# Their exact gated interpretation cannot
+# be inferred from DAGitty alone.
+
+
+# ============================================================
+# PART VIII — FORMAL OBSERVATION GATING
+# ============================================================
+
+# ------------------------------------------------------------
+# 32. UPSTREAM RESISTANCE TRIGGER DEFINITION
+# ------------------------------------------------------------
+
+# For each candidate upstream antibiotic j:
+#
+# Trigger_j = 1 when:
+#
+#   R_Yj = 0 AND Yj = Resistant
+#
+# Trigger_j = 0 otherwise.
+#
+# A missing upstream result is never
+# classified as susceptible.
+#
+# Trigger_j = 0 only means the specific
+# observed-resistant trigger is absent.
+#
+# It does not imply the isolate is susceptible.
+#
+# The observation process may depend on:
+#
+# - Four recorded-resistant trigger indicators
+# - Four upstream observation indicators
+# - Institution and calendar time
+# - Specimen source
+# - Clinical and historical information
+# - Independent stochastic variation
+#
+# The four triggers may operate jointly,
+# independently or through interactions.
+#
+# No deterministic OR rule is assumed.
+#
+# A positive resistance-trigger hypothesis
+# does not mean downstream testing occurs
+# with probability 1.
+
+
+# ------------------------------------------------------------
+# 33. NON-CAUSAL INTERPRETATION
+# ------------------------------------------------------------
+
+# Observed resistance-trigger associations
+# do not establish the physical order
+# of laboratory tests.
+#
+# A shared panel configuration could produce
+# co-reporting without sequential testing.
+#
+# The current observation indicators represent
+# usable recorded results.
+#
+# They do not separately distinguish:
+# - Test ordered
+# - Test performed
+# - Result interpreted
+# - Result released or reported
+#
+# Actual chronology requires independent
+# laboratory metadata or protocol evidence.
+
+
+# ============================================================
+# PART IX — M1 EXCLUSIONS
+# ============================================================
+
+# ------------------------------------------------------------
+# 34. NO DIRECT MEROPENEM SELF-MASKING
+# ------------------------------------------------------------
+
+# No YM -> R_YM arrow is present in M1.
+#
+# M3 adds this arrow as a separate hypothesis.
+
+
+# ------------------------------------------------------------
+# 35. NO LATENT OUTCOME-SELECTION CONFOUNDER
+# ------------------------------------------------------------
+
+# No UC variable is present in M1.
+#
+# M2 adds:
+#
+# UC -> YM
+# UC -> R_YM
+#
+# These represent a distinct outcome-selection
+# confounding hypothesis.
+
+
+# ------------------------------------------------------------
+# 36. NO SHARED LATENT LABORATORY WORKFLOW
+# ------------------------------------------------------------
+
+# No UW variable is present in M1.
+#
+# M4 introduces UW as a latent common cause
+# of upstream and downstream missingness.
+
+
+# ============================================================
+# PART X — IDENTIFICATION LIMITATIONS
+# ============================================================
+
+# ------------------------------------------------------------
+# 37. GRAPHICAL ENVELOPE VS EXACT MODEL
+# ------------------------------------------------------------
+
+# The DAGitty graph contains the arrows:
+#
+# Yj -> R_YM
+# R_Yj -> R_YM
+#
+# These are compatible with a broader class
+# of mechanisms than the exact gated trigger.
+#
+# The exact model requires:
+#
+# Trigger_j = 1(R_Yj = 0 AND Yj = Resistant)
+#
+# Formal identification must respect this
+# deterministic structural restriction.
+#
+# DAGitty d-separation alone does not prove
+# target prevalence recoverability.
+
+
+# ------------------------------------------------------------
+# 38. MAIN TARGET
+# ------------------------------------------------------------
+
+# Target:
+#
+# theta_M = P(YM = Resistant | E_M = 1)
+#
+# Estimation requires distinguishing:
+#
+# - Eligible episodes
+# - Episodes with recorded meropenem results
+# - Episodes with missing meropenem results
+
+}

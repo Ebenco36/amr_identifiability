@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# The antimicrobial resistance application of mGraph Explorer (the companion paper): the M1-M3 and
+# meropenem models, the ARMD multi-site pipeline and the amr-mdag command. The tool itself is the
+# separate package mgraph-explorer (https://github.com/Ebenco36/mgraph_explorer). Install both:
+#
+#     pip install -e ../mgraph-explorer[analysis,server]   # a checkout next to this one, or
+#     pip install "mgraph-explorer[analysis,server] @ git+https://github.com/Ebenco36/mgraph_explorer"
+#     pip install -e .
+#
+# With uv, `uv sync` takes the tool from the checkout next to this one ([tool.uv.sources] below).
+[project]
+name = "amr-identifiability"
+version = "0.5.0"
+description = "Identification of antimicrobial resistance prevalence under selective susceptibility testing, with mGraph Explorer (ARMD: Stanford, ECUH, UTSW)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["mgraph-explorer[analysis,server]>=0.5.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "PyYAML>=6"]
+notebooks = ["mgraph-explorer[notebooks]>=0.5.0"]
+
+[project.scripts]
+amr-mdag = "amr_identifiability.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["amr_identifiability*"]
+
+[tool.uv.sources]
+mgraph-explorer = { path = "../mgraph-explorer", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["ignore::DeprecationWarning:kaleido.*"]

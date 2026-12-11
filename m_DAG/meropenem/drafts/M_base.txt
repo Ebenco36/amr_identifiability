@@ -1,0 +1,80 @@
+dag {
+UB [latent, label="Shared biology: co-resistance and cross-resistance"]
+I [label="Institution: ECUH, Stanford, UTSW"]
+T [label="Calendar year and laboratory era"]
+S [label="Specimen type: urine, blood, other"]
+A [label="Prior antibiotic exposure documentation"]
+C [label="Comorbidity documentation: 15 indicators"]
+G [label="Patient age category"]
+H [label="Historical resistance documentation"]
+N [label="Nursing-facility documentation"]
+B [label="Sex: underlying source code"]
+R_B [label="Missingness: sex source code"]
+B_star [label="Recorded sex source code"]
+D [label="ADI: underlying deprivation measure"]
+R_D [label="Missingness: Area Deprivation Index"]
+D_star [label="Recorded Area Deprivation Index"]
+W [label="Care setting: inpatient or outpatient"]
+R_W [label="Missingness: care setting"]
+W_star [label="Recorded care setting"]
+YCTX [label="Ceftriaxone: underlying susceptibility"]
+YCFZ [label="Cefazolin: underlying susceptibility"]
+YFEP [label="Cefepime: underlying susceptibility"]
+YCAZ [label="Ceftazidime: underlying susceptibility"]
+YM [label="Meropenem: underlying susceptibility"]
+R_YCTX [label="Missing ceftriaxone AST result"]
+R_YCFZ [label="Missing cefazolin AST result"]
+R_YFEP [label="Missing cefepime AST result"]
+R_YCAZ [label="Missing ceftazidime AST result"]
+R_YM [label="Missing meropenem AST result"]
+YCTX_star [label="Recorded ceftriaxone interpretation"]
+YCFZ_star [label="Recorded cefazolin interpretation"]
+YFEP_star [label="Recorded cefepime interpretation"]
+YCAZ_star [label="Recorded ceftazidime interpretation"]
+YM_star [label="Recorded meropenem interpretation"]
+B -> B_star
+R_B -> B_star
+D -> D_star
+R_D -> D_star
+W -> W_star
+R_W -> W_star
+YCTX -> YCTX_star
+R_YCTX -> YCTX_star
+YCFZ -> YCFZ_star
+R_YCFZ -> YCFZ_star
+YFEP -> YFEP_star
+R_YFEP -> YFEP_star
+YCAZ -> YCAZ_star
+R_YCAZ -> YCAZ_star
+YM -> YM_star
+R_YM -> YM_star
+A -> {YCTX YCFZ YFEP YCAZ YM}
+C -> {YCTX YCFZ YFEP YCAZ YM}
+G -> {YCTX YCFZ YFEP YCAZ YM}
+H -> {YCTX YCFZ YFEP YCAZ YM}
+N -> {YCTX YCFZ YFEP YCAZ YM}
+B -> {YCTX YCFZ YFEP YCAZ YM}
+D -> {YCTX YCFZ YFEP YCAZ YM}
+W -> {YCTX YCFZ YFEP YCAZ YM}
+I -> {YCTX YCFZ YFEP YCAZ YM}
+T -> {YCTX YCFZ YFEP YCAZ YM}
+S -> {YCTX YCFZ YFEP YCAZ YM}
+UB -> {YCTX YCFZ YFEP YCAZ YM}
+I -> R_B
+T -> R_B
+I -> R_D
+T -> R_D
+I -> R_W
+T -> R_W
+I -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+T -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+S -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+A -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+C -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+G -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+H -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+N -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+B -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+D -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+W -> {R_YCTX R_YCFZ R_YFEP R_YCAZ R_YM}
+}

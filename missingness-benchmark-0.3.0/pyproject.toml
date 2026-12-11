@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "missingness-benchmark"
+version = "0.3.0"
+requires-python = ">=3.12"
+dependencies = ["numpy", "pandas", "scipy", "networkx", "scikit-learn", "matplotlib"]
+[project.optional-dependencies]
+data = ["ucimlrepo"]
+ananke = ["pyananke==0.6.1"]
+test = ["pytest"]
+notebook = ["ipykernel", "nbformat", "ipython"]
+[project.scripts]
+missingness-benchmark = "missingness_benchmark.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["missingness_benchmark*"]
+namespaces = false
+[tool.setuptools.package-data]
+missingness_benchmark = ["adapters/*.R"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

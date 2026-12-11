@@ -1,0 +1,11 @@
+--- a/src/amr_identifiability/shadow.py
++++ b/src/amr_identifiability/shadow.py
+@@ -1,4 +1,8 @@
+         Qn = n / n.sum(axis=0, keepdims=True)
+         sv = np.linalg.svd(Qn, compute_uv=False)
++        rank_tol = max(Qn.shape) * np.finfo(float).eps * sv[0]
++        rank = int(np.sum(sv > rank_tol))
++        if rank < ny:
++            raise np.linalg.LinAlgError(f"Shadow rank {rank} < {ny} in stratum {k}")
+         smin = min(smin, float(sv[-1]) if len(sv) >= ny else 0.0)
+         tot = n.sum() + m.sum()

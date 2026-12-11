@@ -1,0 +1,7 @@
+args <- commandArgs(TRUE)
+library(jsonlite); library(dosearch); library(igraph)
+r <- fromJSON(args[1],simplifyVector=FALSE)
+g <- make_empty_graph(directed=TRUE); g <- add_vertices(g,length(r$vertices),name=as.character(unlist(r$vertices)))
+for(e in r$edges) g <- add_edges(g,as.character(unlist(e)))
+f <- dosearch(data=r$data,query=r$query,graph=g,missing_data=r$missing_data,control=list(time_limit=r$seconds/3600,benchmark=TRUE))
+write_json(list(identifiable=isTRUE(f$identifiable),formula=if(isTRUE(f$identifiable))paste(as.character(f$formula),collapse="")else ""),args[2],auto_unbox=TRUE)

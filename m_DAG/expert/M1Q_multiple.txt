@@ -1,0 +1,207 @@
+dag {
+  A [latent,pos="7.40,3.20"]
+  A_rec [pos="7.40,5.35"]
+  B [pos="0.00,1.60"]
+  B_star [pos="-2.40,2.40"]
+  C [latent,pos="6.00,2.15"]
+  C_rec [pos="1.00,5.35"]
+  D [pos="4.00,1.60"]
+  D_star [pos="-2.40,8.00"]
+  G [pos="2.00,2.15"]
+  H [latent,pos="1.00,3.20"]
+  H_rec [pos="2.60,4.80"]
+  I [pos="4.00,0.55"]
+  K [pos="-0.60,4.80"]
+  N [latent,pos="2.60,3.75"]
+  N_rec [pos="4.20,5.35"]
+  PC [latent,pos="5.80,3.75"]
+  PR [latent,pos="4.20,3.20"]
+  PR_rec [pos="5.80,4.80"]
+  Qj [latent,pos="11.00,5.35"]
+  R_B [pos="-2.40,0.80"]
+  R_D [pos="-2.40,6.40"]
+  R_Yj1 [pos="10.40,9.60"]
+  R_Yj2 [pos="11.80,9.60"]
+  R_Yj3 [pos="13.20,9.60"]
+  R_Yj4 [pos="14.60,9.60"]
+  R_Yk [pos="16.00,9.60"]
+  S [pos="6.60,6.40"]
+  T [pos="8.00,0.00"]
+  U_B [latent,pos="11.00,3.20"]
+  U_E [latent,pos="9.60,8.00"]
+  U_L [latent,pos="7.60,8.55"]
+  U_Out [latent,pos="9.20,3.75"]
+  U_P [latent,pos="0.00,0.00"]
+  U_PriorAST [latent,pos="9.20,4.80"]
+  U_Sev [latent,pos="2.60,6.40"]
+  U_W [latent,pos="5.60,8.00"]
+  W [pos="4.60,6.95"]
+  Yj1 [pos="10.40,6.40"]
+  Yj1_star [pos="10.40,11.20"]
+  Yj2 [pos="11.80,6.40"]
+  Yj2_star [pos="11.80,11.20"]
+  Yj3 [pos="13.20,6.40"]
+  Yj3_star [pos="13.20,11.20"]
+  Yj4 [pos="14.60,6.40"]
+  Yj4_star [pos="14.60,11.20"]
+  Yk [pos="16.00,6.40"]
+  Yk_star [pos="16.00,11.20"]
+
+  A -> A_rec
+  A -> U_B
+  A -> W
+  A -> Yj1
+  A -> Yj2
+  A -> Yj3
+  A -> Yj4
+  A -> Yk
+  A_rec -> U_W
+  B -> A
+  B -> B_star
+  B -> C
+  B -> H
+  B -> K
+  B -> S
+  B -> W
+  C -> A
+  C -> C_rec
+  C -> H
+  C -> K
+  C -> N
+  C -> PC
+  C -> S
+  C -> U_B
+  C -> U_Sev
+  C -> W
+  C_rec -> U_W
+  D -> A
+  D -> C
+  D -> D_star
+  D -> R_D
+  D -> U_B
+  D -> W
+  G -> A
+  G -> C
+  G -> H
+  G -> K
+  G -> N
+  G -> R_D
+  G -> S
+  G -> U_B
+  G -> U_Sev
+  G -> W
+  H -> A
+  H -> H_rec
+  H -> PR
+  H -> U_B
+  H_rec -> S
+  H_rec -> U_W
+  I -> A
+  I -> B
+  I -> C
+  I -> C_rec
+  I -> D
+  I -> G
+  I -> H
+  I -> K
+  I -> N
+  I -> PR
+  I -> R_B
+  I -> R_D
+  I -> T
+  I -> U_B
+  I -> U_E
+  I -> U_L
+  I -> U_PriorAST
+  I -> U_W
+  I -> W
+  K -> A_rec
+  K -> C_rec
+  K -> H_rec
+  K -> N_rec
+  K -> PR_rec
+  K -> U_W
+  N -> A
+  N -> N_rec
+  N -> U_B
+  N -> W
+  N_rec -> U_W
+  PC -> U_B
+  PR -> A
+  PR -> PR_rec
+  PR -> U_B
+  PR_rec -> U_W
+  PR_rec -> W
+  Qj -> R_Yk
+  Qj -> Yj1
+  Qj -> Yj2
+  Qj -> Yj3
+  Qj -> Yj4
+  R_B -> B_star
+  R_D -> D_star
+  R_Yj1 -> Yj1_star
+  R_Yj2 -> Yj2_star
+  R_Yj3 -> Yj3_star
+  R_Yj4 -> Yj4_star
+  R_Yk -> Yk_star
+  S -> U_L
+  S -> U_W
+  T -> A
+  T -> C_rec
+  T -> H
+  T -> K
+  T -> R_B
+  T -> R_D
+  T -> U_B
+  T -> U_E
+  T -> U_L
+  T -> U_P
+  T -> U_PriorAST
+  T -> U_W
+  U_B -> Qj
+  U_B -> U_Sev
+  U_B -> Yj1
+  U_B -> Yj2
+  U_B -> Yj3
+  U_B -> Yj4
+  U_B -> Yk
+  U_E -> R_Yj1
+  U_E -> R_Yj2
+  U_E -> R_Yj3
+  U_E -> R_Yj4
+  U_E -> R_Yk
+  U_L -> R_Yj1
+  U_L -> R_Yj2
+  U_L -> R_Yj3
+  U_L -> R_Yj4
+  U_L -> R_Yk
+  U_Out -> A_rec
+  U_Out -> C_rec
+  U_Out -> H_rec
+  U_Out -> N_rec
+  U_Out -> PR_rec
+  U_P -> B
+  U_P -> C
+  U_P -> G
+  U_PriorAST -> PR_rec
+  U_Sev -> S
+  U_Sev -> W
+  U_W -> R_Yj1
+  U_W -> R_Yj2
+  U_W -> R_Yj3
+  U_W -> R_Yj4
+  U_W -> R_Yk
+  W -> R_D
+  W -> S
+  W -> U_L
+  W -> U_W
+  Yj1 -> R_Yj2
+  Yj1 -> Yj1_star
+  Yj2 -> Yj2_star
+  Yj3 -> R_Yj2
+  Yj3 -> R_Yj4
+  Yj3 -> Yj3_star
+  Yj4 -> R_Yj2
+  Yj4 -> Yj4_star
+  Yk -> Yk_star
+}

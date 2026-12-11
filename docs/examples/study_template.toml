@@ -1,0 +1,57 @@
+# Study configuration for the multi-site pipeline (amr-mdag pipeline ...). One file describes a run;
+# every choice is written into the run's manifest and the report. Paths are relative to this file.
+
+[study]
+name = "ecoli-armd"
+organism = "ESCHERICHIA COLI"
+seed = 20261105
+output = "../../runs/ecoli-armd"
+
+[cascade]
+upstream = ["ampicillin", "ceftriaxone", "ciprofloxacin", "trimethoprim/sulfamethoxazole"]
+downstream = "meropenem"
+intermediate = "nonresistant"          # or "missing"
+
+[variables]
+age_cuts = [18, 45, 65, 75]
+adi_cuts = "auto"
+period_breaks = [2015, 2016, 2017, 2020]   # code eras from each site's panel eras (data summary, Section 4)
+specimens = ["Urine", "Blood", "Respiratory", "Other"]
+absent = { D = "latent" }               # a node the data lack, treated as unmeasured
+
+[models]
+use = ["M1", "M2", "M3"]
+# DAGitty files in the pipeline's node naming (A, B, C, D, G, H, N, S, T, W, Yj..., Yk). The revised
+# graphs (m_DAG/expert/) use other names (K, A_rec, ...) and run through armd.armd_frame and
+# MissingDataModel until the pipeline's analysis table provides those columns.
+files = []
+reporting = ["ampicillin -> ceftriaxone", "ciprofloxacin -> ceftriaxone",
+             "trimethoprim/sulfamethoxazole -> ceftriaxone", "ciprofloxacin -> trimethoprim/sulfamethoxazole"]
+
+[analysis]
+targets = ["Yk"]
+alpha = 0.05
+permutations = 999
+bootstrap = 200
+one_per_patient = true
+
+[sensitivity]
+lambdas = [-2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0]
+
+[[sites]]
+name = "Stanford"
+raw = "../../../amr_cascade_platform/data/raw/armd"
+
+[[sites]]
+name = "ECUH"
+raw = "../../../amr_cascade_platform/data/raw/armd_ecuh"
+
+[[sites]]
+name = "UTSW"
+raw = "../../../amr_cascade_platform/data/raw/armd_utsw"
+
+[slurm]
+partition = "general"
+time = "08:00:00"
+memory = "32G"
+cpus = 8

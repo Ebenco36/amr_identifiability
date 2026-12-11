@@ -1,0 +1,5 @@
+args <- commandArgs(TRUE)
+library(jsonlite); library(midoc)
+r <- fromJSON(args[1]); capture <- function(expr) tryCatch({txt <- capture.output(v <- force(expr)); list(status="TESTED",text=paste(c(txt,capture.output(print(v))),collapse="\n"))},error=function(e)list(status="ERROR",text=conditionMessage(e)))
+out <- list(checkCRA=capture(checkCRA(y=r$target,covs="",r_cra=r$indicator,mdag=r$graph)),checkMI=capture(checkMI(dep=r$target,preds=r$predictors,r_dep=r$indicator,mdag=r$graph)))
+write_json(out,args[2],auto_unbox=TRUE)

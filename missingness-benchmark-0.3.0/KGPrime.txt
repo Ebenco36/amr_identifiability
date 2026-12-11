@@ -1,0 +1,17 @@
+KGPrime for drug, sub knowledge graph related to antibiotics
+
+graph to (adapt) dataset driven
+
+generate the formula for using m-graph for knoweledge graph to inform .. Causal structure ... Cuasal with knowledge graph 
+
+Map knowledge graph to causal formalities 
+
+consider different dataset and compare....
+
+knowledge graphh is base on what is available .... 
+
+policy changing...
+
+
+SH connect
+

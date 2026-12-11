@@ -1,0 +1,16 @@
+from missingness_benchmark import *
+
+config = BenchmarkConfig(output_dir="benchmark_output")
+dataset = ReferenceDataset.from_uci(config.dataset_id, config.target)
+registry = default_registry(config.target)
+generator = MissingnessGenerator(dataset, registry)
+environment = EnvironmentValidator()
+print(environment.validate().to_string(index=False))
+print(SimulationAuditor(generator).run().to_string(index=False))
+profile = ExecutionProfile(name="development_exploratory", sample_sizes=(5000,), repetitions=2, require_validation=False)
+factory = BenchmarkFactory(config, dataset, registry, generator, environment)
+engine = factory.create(profile)
+print(engine.execute(scenario_ids=["G01", "G03", "G05", "G19", "G24"], max_cases=10))
+results = BenchmarkResults(engine)
+SoftwareCoverage(results).report()
+BenchmarkExporter(results, config.output_dir + "/" + engine.run_id).export()
